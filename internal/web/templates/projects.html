@@ -1,0 +1,28 @@
+{{define "content"}}
+<article>
+  <p class="kicker">Projects</p>
+  <h1>Projects</h1>
+  <p class="lede">Things I've started, shipped, or quietly walked away from.</p>
+  {{if .Projects}}
+  <ol class="projects">
+    {{range .Projects}}
+    <li>
+      <div class="when">
+        {{if .Year}}<span>{{.Year}}</span>{{end}}
+        {{if .Status}}<span class="status">{{.Status}}</span>{{end}}
+      </div>
+      <div>
+        <h2>{{if .URL}}<a class="out" href="{{.URL}}" rel="noopener noreferrer">{{.Title}}<span class="sr-only"> (opens in a new tab)</span></a>{{else}}{{.Title}}{{end}}</h2>
+        {{if .Summary}}<p class="summary">{{.Summary}}</p>{{end}}
+      </div>
+    </li>
+    {{end}}
+  </ol>
+  {{else}}
+  <div class="empty">
+    <p class="display">How many pages does your website have?</p>
+    <p>I'm amazed I made it this far. Nothing's listed yet. When a project is real enough to point at, it'll show up here.</p>
+  </div>
+  {{end}}
+</article>
+{{end}}

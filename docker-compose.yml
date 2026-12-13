@@ -1,0 +1,32 @@
+name: bitsmith
+
+services:
+  web:
+    build: .
+    image: bitsmith:local
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HOST_PORT:-8080}:8080"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in a .env file next to docker-compose.yml}
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      DATA_DIR: /data
+      PORT: "8080"
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-Devon@bitsmith.cc}
+      CONTACT_LOCATION: ${CONTACT_LOCATION:-Chattanooga, TN}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
+      CONTACT_FORM: ${CONTACT_FORM:-false}
+      FEED_REFRESH_MINUTES: ${FEED_REFRESH_MINUTES:-30}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+    volumes:
+      - bitsmith-data:/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/bitsmith", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  bitsmith-data:

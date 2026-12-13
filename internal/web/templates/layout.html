@@ -1,0 +1,72 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en" data-theme="{{.Theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+<meta name="theme-color" content="{{if eq .Theme "light"}}#f3eee6{{else}}#12100e{{end}}">
+<meta name="color-scheme" content="{{if eq .Theme "light"}}light{{else}}dark{{end}}">
+{{if .NoIndex}}<meta name="robots" content="noindex, nofollow">{{end}}
+<link rel="canonical" href="{{.Canonical}}">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{.Canonical}}">
+<meta property="og:image" content="{{.SiteURL}}/static/og.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{.Title}}">
+<meta name="twitter:description" content="{{.Description}}">
+<meta name="twitter:image" content="{{.SiteURL}}/static/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="bitsmith">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/static/css/site.css?v={{.Asset}}">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="shell header-row">
+    <a class="brand" href="/">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="4" y="2" width="5" height="20"></rect>
+        <path d="M9 11.2h6.4a4.6 4.6 0 0 1 0 9.2H9z"></path>
+      </svg>
+      <span>
+        <span class="wordmark">bitsmith</span>
+        <span class="person">Devon Smith</span>
+      </span>
+    </a>
+    <form class="theme-form" method="post" action="/theme">
+      <input type="hidden" name="to" value="{{if eq .Theme "dark"}}light{{else}}dark{{end}}">
+      <input type="hidden" name="next" value="{{.Next}}">
+      <button type="submit" aria-label="{{if eq .Theme "dark"}}Switch to light mode{{else}}Switch to dark mode{{end}}">{{if eq .Theme "dark"}}Light{{else}}Dark{{end}}</button>
+    </form>
+  </div>
+  <nav class="shell site-nav" aria-label="Primary">
+    <a href="/" {{if .IsCurrent "/"}}aria-current="page"{{end}}>Home</a>
+    <a href="/about" {{if .IsCurrent "/about"}}aria-current="page"{{end}}>About</a>
+    <a href="/projects" {{if .IsCurrent "/projects"}}aria-current="page"{{end}}>Projects</a>
+    <a href="/apps" {{if .IsCurrent "/apps"}}aria-current="page"{{end}}>Apps</a>
+    <a href="/photos" {{if .IsCurrent "/photos"}}aria-current="page"{{end}}>Photos</a>
+    <a href="/news" {{if .IsCurrent "/news"}}aria-current="page"{{end}}>News</a>
+    <a href="/contact" {{if .IsCurrent "/contact"}}aria-current="page"{{end}}>Contact</a>
+  </nav>
+</header>
+<main id="content" class="shell" tabindex="-1">
+{{template "content" .}}
+</main>
+<footer class="site-footer">
+  <div class="shell">
+    <p>Devon Smith · {{.ContactLocation}}</p>
+    <p><a href="/">bitsmith.cc</a> · {{.Year}}</p>
+  </div>
+</footer>
+</body>
+</html>
+{{end}}

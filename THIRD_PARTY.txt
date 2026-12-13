@@ -1,0 +1,18 @@
+Fonts
+-----
+Fraunces, Source Sans 3, and IBM Plex Mono are used under the SIL Open Font License.
+https://openfontlicense.org
+Source files via Fontsource:
+https://fontsource.org/fonts/fraunces
+https://fontsource.org/fonts/source-sans-3
+https://fontsource.org/fonts/ibm-plex-mono
+
+App icons
+---------
+The SVG icons in internal/web/static/icons/ are from selfhst/icons
+https://github.com/selfhst/icons
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+They are served from this site so the apps page does not depend on a CDN.
+No changes were made to the icon files.

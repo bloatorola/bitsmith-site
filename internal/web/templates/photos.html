@@ -1,0 +1,44 @@
+{{define "content"}}
+<article>
+  <p class="kicker">Photos</p>
+  <h1>Photos</h1>
+  <p class="lede">A few favorites. The rest of the camera roll lives in Immich, where it belongs. Camera locations are stripped before a photo is saved.</p>
+  {{if .Photos}}
+  <div class="masonry">
+    {{range .Photos}}
+    <figure>
+      <a href="/photos/{{.ID}}/display" data-full data-alt="{{if .Alt}}{{.Alt}}{{else}}Photograph{{end}}" data-caption="{{if .Title}}{{.Title}}{{end}}{{if and .Title .Caption}}. {{end}}{{.Caption}}">
+        <img src="/photos/{{.ID}}/thumb" alt="{{if .Alt}}{{.Alt}}{{else}}Photograph{{end}}" width="{{.ThumbW}}" height="{{.ThumbH}}" loading="lazy" decoding="async">
+      </a>
+      {{if or .Title .Caption .TakenAt}}
+      <figcaption>
+        {{if .Title}}<strong>{{.Title}}</strong>{{end}}
+        {{if .Caption}}<span>{{.Caption}}</span>{{end}}
+        {{if .TakenAt}}<span class="meta">{{taken .TakenAt}}</span>{{end}}
+      </figcaption>
+      {{end}}
+    </figure>
+    {{end}}
+  </div>
+  <dialog id="lightbox" class="lightbox" aria-label="Photograph">
+    <figure>
+      <img alt="">
+      <figcaption hidden></figcaption>
+      <div class="lb-actions">
+        {{if gt (len .Photos) 1}}
+        <button type="button" data-prev>Previous</button>
+        <button type="button" data-next>Next</button>
+        {{end}}
+        <button type="button" data-close>Close</button>
+      </div>
+    </figure>
+  </dialog>
+  <script src="/static/js/lightbox.js?v={{.Asset}}" defer></script>
+  {{else}}
+  <div class="empty">
+    <p class="display">Nothing on the wall yet.</p>
+    <p>When a favorite is worth showing, it lands here. Titles and captions are optional. The file that gets stored has already forgotten where it was taken.</p>
+  </div>
+  {{end}}
+</article>
+{{end}}
