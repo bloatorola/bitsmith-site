@@ -1,0 +1,27 @@
+{{define "content"}}
+<article>
+  <p class="kicker">Apps</p>
+  <h1>Apps</h1>
+  <p class="lede">Behold! My stuff.</p>
+  {{if .Apps}}
+  <ul class="app-grid">
+    {{range .Apps}}
+    <li>
+      <a class="out" href="{{.URL}}" rel="noopener noreferrer">
+        <img src="{{iconURL .Icon}}" alt="" width="52" height="52">
+        <span class="name">{{.Name}}<span class="sr-only"> (opens in a new tab)</span></span>
+        {{if .Tag}}<span class="tag">{{.Tag}}</span>{{end}}
+        <span class="host">{{host .URL}}</span>
+        {{if .Blurb}}<span class="blurb">{{.Blurb}}</span>{{end}}
+      </a>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <div class="empty">
+    <p class="display">The shelf is empty.</p>
+    <p>Apps get added from the bench. None are visible right now.</p>
+  </div>
+  {{end}}
+</article>
+{{end}}

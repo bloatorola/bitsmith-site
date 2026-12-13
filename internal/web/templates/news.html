@@ -1,0 +1,42 @@
+{{define "content"}}
+<article>
+  <p class="kicker">News</p>
+  <h1>News</h1>
+  <p class="lede">Feeds I actually read, fetched on the server so this page is just a page.</p>
+  {{if .Feeds}}
+  <nav class="filters" aria-label="Filter by source">
+    <a href="/news" {{if eq .Source 0}}aria-current="page"{{end}}>All</a>
+    {{range .Feeds}}
+    <a href="/news?source={{.ID}}" {{if eq .ID $.Source}}aria-current="page"{{end}}{{if .LastError}} title="This feed didn't answer last time"{{end}}>{{.Name}}</a>
+    {{end}}
+  </nav>
+  {{end}}
+  {{if .FeedNote}}<p class="note" role="status">{{.FeedNote}}</p>{{end}}
+  {{if and .ActiveFeed .ActiveFeed.LastError (eq (len .Items) 0)}}
+  <div class="empty">
+    <p class="display">This feed didn't answer.</p>
+    <p>{{.ActiveFeed.LastError}}</p>
+  </div>
+  {{else if .Items}}
+  <ol class="stories">
+    {{range .Items}}
+    <li>
+      <a class="out" href="{{.Link}}" rel="noopener noreferrer">{{.Title}}<span class="sr-only"> (opens in a new tab)</span></a>
+      <p class="meta"><span>{{.FeedName}}</span>{{if not .PublishedAt.IsZero}}<time datetime="{{iso .PublishedAt}}">{{date .PublishedAt}}</time>{{end}}</p>
+      {{if .Snippet}}<p class="snippet">{{.Snippet}}</p>{{end}}
+    </li>
+    {{end}}
+  </ol>
+  {{else if .Feeds}}
+  <div class="empty">
+    <p class="display">Nothing came back.</p>
+    <p>The feeds are on the list, but they didn't have stories, or they didn't answer.</p>
+  </div>
+  {{else}}
+  <div class="empty">
+    <p class="display">No feeds yet.</p>
+    <p>When a feed is added from the bench, stories show up here. Broken feeds stay quiet instead of taking the page down.</p>
+  </div>
+  {{end}}
+</article>
+{{end}}

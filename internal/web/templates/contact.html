@@ -1,0 +1,45 @@
+{{define "content"}}
+<article>
+  <p class="kicker">Contact</p>
+  <h1>Contact</h1>
+  <p class="lede">Reach out anytime. Email is the one I actually check.</p>
+  {{if .Notice}}<p class="banner good" role="status">{{.Notice}}</p>{{end}}
+  {{if .Error}}<p class="banner bad" role="alert">{{.Error}}</p>{{end}}
+  <ul class="contact-list">
+    <li>
+      <span class="label">Email</span>
+      <a href="mailto:{{.ContactEmail}}">{{.ContactEmail}}</a>
+    </li>
+    {{if .ContactPhone}}
+    <li>
+      <span class="label">Phone</span>
+      <a href="tel:{{.ContactPhone}}">{{.ContactPhone}}</a>
+    </li>
+    {{end}}
+    <li>
+      <span class="label">Location</span>
+      <span>{{.ContactLocation}}</span>
+    </li>
+  </ul>
+  {{if .ContactForm}}
+  <form class="stack contact-form" method="post" action="/contact">
+    <div class="hp" aria-hidden="true">
+      <label>Company
+        <input type="text" name="website" tabindex="-1" autocomplete="off">
+      </label>
+    </div>
+    <label for="name">Name
+      <input id="name" name="name" type="text" autocomplete="name" required maxlength="80">
+    </label>
+    <label for="email">Email
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="200">
+    </label>
+    <label for="message">Message
+      <textarea id="message" name="message" required maxlength="4000"></textarea>
+    </label>
+    <button type="submit">Send</button>
+  </form>
+  <p class="note">Messages stay on this server. Nothing is handed to a form service.</p>
+  {{end}}
+</article>
+{{end}}

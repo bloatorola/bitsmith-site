@@ -1,0 +1,322 @@
+{{define "content"}}
+{{if not .Authed}}
+<article class="login">
+  <p class="kicker">Private</p>
+  <h1>The bench</h1>
+  <p class="lede">The password lives in the server environment. It is not on this page.</p>
+  {{if .Notice}}<p class="banner good" role="status">{{.Notice}}</p>{{end}}
+  {{if .Error}}<p class="banner bad" role="alert">{{.Error}}</p>{{end}}
+  <form class="stack" method="post" action="/admin/login">
+    <label for="password">Password
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+    </label>
+    <button type="submit">Unlock</button>
+  </form>
+</article>
+{{else}}
+<article class="admin">
+  <div class="admin-top">
+    <div>
+      <p class="kicker">Private</p>
+      <h1>The bench</h1>
+      <p class="lede">Photos, feeds, projects, and apps. Changes show up on the public pages.</p>
+    </div>
+    <form method="post" action="/admin/logout">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="quiet">Log out</button>
+    </form>
+  </div>
+  {{if .Notice}}<p class="banner good" role="status">{{.Notice}}</p>{{end}}
+  {{if .Error}}<p class="banner bad" role="alert">{{.Error}}</p>{{end}}
+
+  <nav class="admin-jump" aria-label="Admin sections">
+    <a href="#photos">Photos</a>
+    <a href="#feeds">Feeds</a>
+    <a href="#projects">Projects</a>
+    <a href="#apps">Apps</a>
+    {{if or .ContactForm .Messages}}<a href="#messages">Messages</a>{{end}}
+  </nav>
+
+  <section class="admin-block" id="photos">
+    <h2>Photos</h2>
+    <p class="note">JPEG, PNG, WebP, or GIF, up to 25MB. The stored file is resized and stripped of location data. A camera date is kept when the file has one.</p>
+    <form class="stack form-grid" method="post" action="/admin/photos" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label class="span-2">Photo
+        <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+      </label>
+      <label>Title
+        <input name="title" type="text" maxlength="140">
+      </label>
+      <label>Short description
+        <input name="alt" type="text" maxlength="200" placeholder="Used as the image description">
+      </label>
+      <label class="span-2">Caption
+        <textarea name="caption" maxlength="500"></textarea>
+      </label>
+      <div class="span-2"><button type="submit">Upload photo</button></div>
+    </form>
+    {{range .Photos}}
+    {{$photo := .}}
+    <div class="manage">
+      <img class="thumb" src="/photos/{{.ID}}/thumb" alt="" width="{{.ThumbW}}" height="{{.ThumbH}}">
+      <div>
+        <form class="stack form-grid" method="post" action="/admin/photos/{{.ID}}">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <label>Title
+            <input name="title" type="text" maxlength="140" value="{{.Title}}">
+          </label>
+          <label>Short description
+            <input name="alt" type="text" maxlength="200" value="{{.Alt}}">
+          </label>
+          <label class="span-2">Caption
+            <textarea name="caption" maxlength="500">{{.Caption}}</textarea>
+          </label>
+          <div class="span-2 row-actions">
+            <button type="submit">Save</button>
+            {{if .TakenAt}}<span class="meta">Camera date {{taken .TakenAt}}</span>{{end}}
+          </div>
+        </form>
+        <div class="row-actions">
+          <form method="post" action="/admin/photos/{{.ID}}/move">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <button type="submit" class="quiet" name="dir" value="up" aria-label="Move {{if $photo.Title}}{{$photo.Title}}{{else}}photo{{end}} earlier">Up</button>
+            <button type="submit" class="quiet" name="dir" value="down" aria-label="Move {{if $photo.Title}}{{$photo.Title}}{{else}}photo{{end}} later">Down</button>
+          </form>
+          <details class="danger-zone">
+            <summary>Delete</summary>
+            <form method="post" action="/admin/photos/{{.ID}}/delete">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <button type="submit" class="danger">Delete this photo</button>
+            </form>
+          </details>
+        </div>
+      </div>
+    </div>
+    {{else}}
+    <p class="note">No photos yet.</p>
+    {{end}}
+  </section>
+
+  <section class="admin-block" id="feeds">
+    <h2>Feeds</h2>
+    <p class="note">RSS or Atom. The server fetches them on a schedule and keeps the last good stories if a feed breaks.</p>
+    <form class="stack form-grid" method="post" action="/admin/feeds">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label>Name
+        <input name="name" type="text" maxlength="80" required>
+      </label>
+      <label>Feed URL
+        <input name="url" type="url" inputmode="url" required placeholder="https://example.com/feed.xml">
+      </label>
+      <label class="check"><input type="checkbox" name="enabled" value="on" checked> Enabled</label>
+      <div><button type="submit">Add feed</button></div>
+    </form>
+    {{range .Feeds}}
+    {{$feed := .}}
+    <div class="manage single">
+      <form class="stack form-grid" method="post" action="/admin/feeds/{{.ID}}">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <label>Name
+          <input name="name" type="text" maxlength="80" required value="{{.Name}}">
+        </label>
+        <label>Feed URL
+          <input name="url" type="url" required value="{{.URL}}">
+        </label>
+        <label class="check"><input type="checkbox" name="enabled" value="on" {{if .Enabled}}checked{{end}}> Enabled</label>
+        <div class="row-actions">
+          <button type="submit">Save</button>
+          <span class="meta">{{.ItemCount}} stories{{if not .LastOKAt.IsZero}} · last ok {{date .LastOKAt}}{{end}}</span>
+        </div>
+        {{if .LastError}}<p class="banner bad span-2">{{.LastError}}</p>{{end}}
+      </form>
+      <div class="row-actions">
+        <form method="post" action="/admin/feeds/{{.ID}}/refresh">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button type="submit" class="quiet">Refresh now</button>
+        </form>
+        <form method="post" action="/admin/feeds/{{.ID}}/move">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button type="submit" class="quiet" name="dir" value="up" aria-label="Move {{$feed.Name}} earlier">Up</button>
+          <button type="submit" class="quiet" name="dir" value="down" aria-label="Move {{$feed.Name}} later">Down</button>
+        </form>
+        <details class="danger-zone">
+          <summary>Delete</summary>
+          <form method="post" action="/admin/feeds/{{.ID}}/delete">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <button type="submit" class="danger">Delete this feed</button>
+          </form>
+        </details>
+      </div>
+    </div>
+    {{else}}
+    <p class="note">No feeds yet.</p>
+    {{end}}
+  </section>
+
+  <section class="admin-block" id="projects">
+    <h2>Projects</h2>
+    <p class="note">Leave this empty and the public page keeps the joke. Add one when there's something to point at.</p>
+    <form class="stack form-grid" method="post" action="/admin/projects">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label>Title
+        <input name="title" type="text" maxlength="140" required>
+      </label>
+      <label>Year
+        <input name="year" type="text" maxlength="20" placeholder="2026">
+      </label>
+      <label>Status
+        <input name="status" type="text" maxlength="24" placeholder="shipped, building, shelved">
+      </label>
+      <label>Link
+        <input name="url" type="url" placeholder="https://">
+      </label>
+      <label class="span-2">Summary
+        <textarea name="summary" maxlength="2000"></textarea>
+      </label>
+      <label class="check"><input type="checkbox" name="visible" value="on" checked> Visible</label>
+      <div><button type="submit">Add project</button></div>
+    </form>
+    {{range .Projects}}
+    {{$project := .}}
+    <div class="manage single">
+      <form class="stack form-grid" method="post" action="/admin/projects/{{.ID}}">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <label>Title
+          <input name="title" type="text" maxlength="140" required value="{{.Title}}">
+        </label>
+        <label>Year
+          <input name="year" type="text" maxlength="20" value="{{.Year}}">
+        </label>
+        <label>Status
+          <input name="status" type="text" maxlength="24" value="{{.Status}}">
+        </label>
+        <label>Link
+          <input name="url" type="url" value="{{.URL}}">
+        </label>
+        <label class="span-2">Summary
+          <textarea name="summary" maxlength="2000">{{.Summary}}</textarea>
+        </label>
+        <label class="check"><input type="checkbox" name="visible" value="on" {{if .Visible}}checked{{end}}> Visible</label>
+        <div><button type="submit">Save</button></div>
+      </form>
+      <div class="row-actions">
+        <form method="post" action="/admin/projects/{{.ID}}/move">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button type="submit" class="quiet" name="dir" value="up" aria-label="Move {{$project.Title}} earlier">Up</button>
+          <button type="submit" class="quiet" name="dir" value="down" aria-label="Move {{$project.Title}} later">Down</button>
+        </form>
+        <details class="danger-zone">
+          <summary>Delete</summary>
+          <form method="post" action="/admin/projects/{{.ID}}/delete">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <button type="submit" class="danger">Delete this project</button>
+          </form>
+        </details>
+      </div>
+    </div>
+    {{else}}
+    <p class="note">No projects yet.</p>
+    {{end}}
+  </section>
+
+  <section class="admin-block" id="apps">
+    <h2>Apps</h2>
+    <p class="note">Hidden apps stay out of the public list. Upload a small icon or pick one that's already here.</p>
+    <form class="stack form-grid" method="post" action="/admin/apps" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label>Name
+        <input name="name" type="text" maxlength="80" required>
+      </label>
+      <label>URL
+        <input name="url" type="url" required placeholder="https://">
+      </label>
+      <label>Tag
+        <input name="tag" type="text" maxlength="40" placeholder="Notes">
+      </label>
+      <label>Icon
+        <select name="icon">
+          {{range .Icons}}<option value="{{.}}">{{.}}</option>{{end}}
+        </select>
+      </label>
+      <label class="span-2">Blurb
+        <input name="blurb" type="text" maxlength="280">
+      </label>
+      <label class="span-2">Or upload an icon
+        <input name="iconfile" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp,image/gif">
+      </label>
+      <label class="check"><input type="checkbox" name="visible" value="on" checked> Visible</label>
+      <div><button type="submit">Add app</button></div>
+    </form>
+    {{range .Apps}}
+    {{$app := .}}
+    <div class="manage">
+      <img class="app-icon" src="{{iconURL .Icon}}" alt="" width="52" height="52">
+      <div>
+        <form class="stack form-grid" method="post" action="/admin/apps/{{.ID}}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <label>Name
+            <input name="name" type="text" maxlength="80" required value="{{.Name}}">
+          </label>
+          <label>URL
+            <input name="url" type="url" required value="{{.URL}}">
+          </label>
+          <label>Tag
+            <input name="tag" type="text" maxlength="40" value="{{.Tag}}">
+          </label>
+          <label>Icon
+            <select name="icon">
+              {{if hasPrefix $app.Icon "custom:"}}<option value="{{$app.Icon}}" selected>Custom icon</option>{{end}}
+              {{range $.Icons}}<option value="{{.}}"{{if eq . $app.Icon}} selected{{end}}>{{.}}</option>{{end}}
+            </select>
+          </label>
+          <label class="span-2">Blurb
+            <input name="blurb" type="text" maxlength="280" value="{{.Blurb}}">
+          </label>
+          <label class="span-2">Replace icon
+            <input name="iconfile" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp,image/gif">
+          </label>
+          <label class="check"><input type="checkbox" name="visible" value="on" {{if .Visible}}checked{{end}}> Visible</label>
+          <div><button type="submit">Save</button></div>
+        </form>
+        <div class="row-actions">
+          <form method="post" action="/admin/apps/{{.ID}}/move">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <button type="submit" class="quiet" name="dir" value="up" aria-label="Move {{$app.Name}} earlier">Up</button>
+            <button type="submit" class="quiet" name="dir" value="down" aria-label="Move {{$app.Name}} later">Down</button>
+          </form>
+          <details class="danger-zone">
+            <summary>Delete</summary>
+            <form method="post" action="/admin/apps/{{.ID}}/delete">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <button type="submit" class="danger">Delete this app</button>
+            </form>
+          </details>
+        </div>
+      </div>
+    </div>
+    {{end}}
+  </section>
+
+  {{if or .ContactForm .Messages}}
+  <section class="admin-block" id="messages">
+    <h2>Messages</h2>
+    {{if not .Messages}}<p class="note">No messages.</p>{{end}}
+    {{range .Messages}}
+    <article class="manage single">
+      <p class="meta">{{.Name}} · <a href="mailto:{{.Email}}">{{.Email}}</a> · {{date .CreatedAt}}</p>
+      <p class="summary">{{.Body}}</p>
+      <details class="danger-zone">
+        <summary>Delete</summary>
+        <form method="post" action="/admin/messages/{{.ID}}/delete">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button type="submit" class="danger">Delete this message</button>
+        </form>
+      </details>
+    </article>
+    {{end}}
+  </section>
+  {{end}}
+</article>
+{{end}}
+{{end}}
